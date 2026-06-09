@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIGTALENT | Pitch</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0618;
+    --purple: #8b5cf6;
+    --violet: #7c3aed;
+    --pink: #ec4899;
+    --orange: #f97316;
+    --yellow: #fbbf24;
+    --card: rgba(139,92,246,0.07);
+    --text: #e8d5ff;
+    --muted: #8b6aad;
+    --white: #ffffff;
+    --glass: rgba(255,255,255,0.05);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Fondo con blobs de color */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -30%;
+    right: -20%;
+    width: 70vw;
+    height: 70vw;
+    background: radial-gradient(circle, rgba(139,92,246,0.12) 0%, transparent 65%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -20%;
+    left: -10%;
+    width: 50vw;
+    height: 50vw;
+    background: radial-gradient(circle, rgba(236,72,153,0.1) 0%, transparent 65%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .blob-orange {
+    position: fixed;
+    top: 40%;
+    left: 20%;
+    width: 30vw;
+    height: 30vw;
+    background: radial-gradient(circle, rgba(249,115,22,0.07) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+    animation: blobFloat 8s ease-in-out infinite;
+  }
+
+  @keyframes blobFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-30px) scale(1.05); }
+  }
+
+  /* Estrellas / puntos */
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: white;
+    border-radius: 50%;
+    opacity: 0;
+    animation: twinkle var(--d) var(--dl) infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: 0.6; transform: scale(1.5); }
+  }
+
+  /* Slideshow */
+  .slideshow {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100vh;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 60px;
+    opacity: 0;
+    transform: scale(0.96) translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    pointer-events: none;
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    pointer-events: all;
+  }
+
+  .slide.exit {
+    opacity: 0;
+    transform: scale(1.04) translateY(-20px);
+  }
+
+  /* Gradiente de texto */
+  .grad {
+    background: linear-gradient(135deg, var(--purple), var(--pink), var(--orange));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .grad-blue {
+    background: linear-gradient(135deg, #60a5fa, #818cf8, var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Portada */
+  .cover-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(139,92,246,0.15);
+    border: 1px solid rgba(139,92,246,0.35);
+    color: var(--purple);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 7px 18px;
+    border-radius: 30px;
+    margin-bottom: 28px;
+  }
+
+  .main-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(56px, 10vw, 100px);
+    font-weight: 800;
+    line-height: 1;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .tagline {
+    font-size: clamp(14px, 2vw, 19px);
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 40px;
+    font-style: italic;
+  }
+
+  .team-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 10px;
+  }
+
+  .team-pill {
+    background: var(--glass);
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 10px 18px;
+    border-radius: 30px;
+    font-size: 13px;
+    color: var(--text);
+    text-align: center;
+    transition: all 0.3s;
+    backdrop-filter: blur(5px);
+  }
+
+  .team-pill:hover {
+    background: rgba(139,92,246,0.15);
+    border-color: rgba(139,92,246,0.4);
+    transform: translateY(-3px);
+  }
+
+  .team-pill span {
+    display: block;
+    font-size: 10px;
+    color: var(--purple);
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  /* Slide header */
+  .slide-header {
+    width: 100%;
+    max-width: 960px;
+    margin-bottom: 28px;
+  }
+
+  .chip {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(236,72,153,0.15));
+    border: 1px solid rgba(139,92,246,0.3);
+    color: var(--purple);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+
+  .slide-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(24px, 3.5vw, 38px);
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1.1;
+  }
+
+  /* Cards */
+  .cards-grid {
+    display: grid;
+    gap: 16px;
+    width: 100%;
+    max-width: 960px;
+  }
+
+  .g2 { grid-template-columns: 1fr 1fr; }
+  .g3 { grid-template-columns: 1fr 1fr 1fr; }
+  .g4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+  .card {
+    background: var(--glass);
+    border: 1px solid rgba(139,92,246,0.15);
+    border-radius: 16px;
+    padding: 22px;
+    backdrop-filter: blur(8px);
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card:hover {
+    border-color: rgba(139,92,246,0.4);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(139,92,246,0.15);
+  }
+
+  .card-emoji {
+    font-size: 30px;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .card-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 8px;
+  }
+
+  .card p {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+    opacity: 0.8;
+  }
+
+  /* Lista */
+  .list {
+    list-style: none;
+    width: 100%;
+    max-width: 860px;
+  }
+
+  .list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(139,92,246,0.08);
+    font-size: 15px;
+    color: var(--text);
+    opacity: 0;
+    animation: slideIn 0.4s ease forwards;
+  }
+
+  .list li:nth-child(1) { animation-delay: 0.1s; }
+  .list li:nth-child(2) { animation-delay: 0.2s; }
+  .list li:nth-child(3) { animation-delay: 0.3s; }
+  .list li:nth-child(4) { animation-delay: 0.4s; }
+  .list li:nth-child(5) { animation-delay: 0.5s; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-15px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .list-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .li-bad { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); color: #f87171; }
+  .li-good { background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.3); color: var(--purple); }
+
+  /* Flujo */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    max-width: 940px;
+  }
+
+  .fstep {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    min-width: 100px;
+    opacity: 0;
+    animation: fadeUp 0.4s ease forwards;
+    animation-delay: calc(var(--i) * 0.1s);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fstep-circle {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(236,72,153,0.15));
+    border: 1px solid rgba(139,92,246,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 8px 20px rgba(139,92,246,0.2);
+  }
+
+  .fstep-label {
+    font-size: 11px;
+    text-align: center;
+    color: var(--text);
+    opacity: 0.8;
+    line-height: 1.3;
+  }
+
+  .farrow {
+    color: rgba(139,92,246,0.5);
+    font-size: 18px;
+    padding-bottom: 25px;
+  }
+
+  /* ODS */
+  .ods-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    width: 100%;
+    max-width: 860px;
+  }
+
+  .ods-card {
+    background: var(--glass);
+    border: 1px solid rgba(139,92,246,0.15);
+    border-radius: 14px;
+    padding: 22px 18px;
+    text-align: center;
+    transition: all 0.3s;
+    backdrop-filter: blur(5px);
+  }
+
+  .ods-card:hover {
+    border-color: var(--purple);
+    transform: translateY(-4px);
+  }
+
+  .ods-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 44px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .ods-card strong {
+    display: block;
+    font-size: 12px;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+
+  .ods-card p {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* Pitch cards */
+  .pitch-block {
+    background: var(--glass);
+    border: 1px solid rgba(139,92,246,0.15);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 12px;
+    width: 100%;
+    max-width: 840px;
+    backdrop-filter: blur(5px);
+    border-left: 3px solid var(--purple);
+    transition: all 0.3s;
+  }
+
+  .pitch-block:hover {
+    border-color: var(--pink);
+    border-left-color: var(--pink);
+  }
+
+  .pitch-speaker {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--purple);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .pitch-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    opacity: 0.9;
+  }
+
+  .pitch-text strong { color: var(--white); }
+
+  /* TalentScore spotlight */
+  .talent-score-box {
+    background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(236,72,153,0.1));
+    border: 1px solid rgba(139,92,246,0.3);
+    border-radius: 20px;
+    padding: 30px 40px;
+    text-align: center;
+    max-width: 500px;
+    margin: 20px auto;
+  }
+
+  .ts-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--purple);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .ts-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--yellow), var(--orange), var(--pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+  }
+
+  .ts-desc {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* Cierre */
+  .close-slide { text-align: center; }
+
+  .final-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(60px, 11vw, 110px);
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 16px;
+    animation: shimmer 3s ease-in-out infinite;
+  }
+
+  @keyframes shimmer {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.2); }
+  }
+
+  .final-tagline {
+    font-size: clamp(14px, 2vw, 20px);
+    color: var(--muted);
+    margin-bottom: 40px;
+    font-style: italic;
+  }
+
+  .emoji-row {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    font-size: 32px;
+    margin-bottom: 40px;
+  }
+
+  .emoji-row span {
+    animation: bounce var(--d) var(--dl) ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  /* Navegación */
+  .nav-bar {
+    position: fixed;
+    bottom: 26px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(15,6,24,0.85);
+    border: 1px solid rgba(139,92,246,0.2);
+    padding: 10px 24px;
+    border-radius: 40px;
+    backdrop-filter: blur(12px);
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: 1px solid rgba(139,92,246,0.3);
+    color: var(--purple);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 20px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .nav-btn:hover {
+    background: rgba(139,92,246,0.15);
+    border-color: var(--purple);
+  }
+
+  .dots {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(139,92,246,0.25);
+    cursor: pointer;
+    transition: all 0.35s;
+  }
+
+  .dot.active {
+    background: var(--purple);
+    box-shadow: 0 0 8px var(--purple);
+    width: 20px;
+    border-radius: 4px;
+  }
+
+  /* Progress */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--purple), var(--pink), var(--orange));
+    transition: width 0.5s ease;
+    z-index: 200;
+    box-shadow: 0 0 10px rgba(236,72,153,0.5);
+  }
+
+  .top-logo {
+    position: fixed;
+    top: 20px;
+    left: 28px;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    z-index: 100;
+  }
+
+  /* Tech badges */
+  .tech-badge {
+    display: inline-block;
+    background: rgba(139,92,246,0.1);
+    border: 1px solid rgba(139,92,246,0.25);
+    color: #c4b5fd;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 5px;
+    transition: all 0.3s;
+  }
+
+  .tech-badge:hover {
+    background: rgba(139,92,246,0.2);
+    border-color: var(--purple);
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 700px) {
+    .slide { padding: 24px; }
+    .g2, .g3, .g4 { grid-template-columns: 1fr; }
+    .ods-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="blob-orange"></div>
+<div class="stars" id="stars"></div>
+<div class="progress-bar" id="progressBar"></div>
+<div class="top-logo grad">FIGTALENT</div>
+
+<div class="slideshow" id="slideshow">
+
+  <!-- SLIDE 1: Portada -->
+  <div class="slide active" data-slide="0">
+    <div class="cover-chip">✨ HACKATHON EICD ACADEMY 2026</div>
+    <div class="main-title grad">FIGTALENT</div>
+    <div class="tagline">"Donde nacen futuras promesas"</div>
+    <div class="team-pills">
+      <div class="team-pill"><span>LÍDER</span>Xavier Intriago</div>
+      <div class="team-pill"><span>DISEÑO</span>David Erazo</div>
+      <div class="team-pill"><span>INVESTIGACIÓN</span>Sarahi Jiménez</div>
+      <div class="team-pill"><span>DESARROLLO</span>Camila Manzano</div>
+    </div>
+    <p style="margin-top:28px;font-size:12px;color:var(--muted);">Mentora: Elizabeth Arcos &nbsp;·&nbsp; Eight Academy</p>
+    <p style="margin-top:10px;font-size:11px;color:rgba(139,92,246,0.5);font-weight:600;letter-spacing:1px;">Tecnología Educativa · Marketing Digital · Inteligencia Artificial</p>
+  </div>
+
+  <!-- SLIDE 2: Problema -->
+  <div class="slide" data-slide="1">
+    <div class="slide-header">
+      <div class="chip">02 · PROBLEMA</div>
+      <div class="slide-title">El talento existe, pero <span class="grad">permanece invisible</span></div>
+    </div>
+    <ul class="list">
+      <li><span class="list-icon li-bad">✕</span>Miles de jóvenes tienen habilidades extraordinarias que <strong>nadie ve</strong>: arte, música, deporte, tecnología, gastronomía.</li>
+      <li><span class="list-icon li-bad">✕</span>No saben <strong>cómo construir una marca personal</strong> ni promocionar sus habilidades.</li>
+      <li><span class="list-icon li-bad">✕</span>Dependen de <strong>contactos o recursos económicos</strong> para acceder a oportunidades.</li>
+      <li><span class="list-icon li-bad">✕</span>No existe una plataforma diseñada <strong>específicamente para talentos juveniles</strong>.</li>
+      <li><span class="list-icon li-bad">✕</span>Los scouts, academias y becas <strong>no pueden encontrar</strong> esos talentos fácilmente.</li>
+    </ul>
+  </div>
+
+  <!-- SLIDE 3: Solución -->
+  <div class="slide" data-slide="2">
+    <div class="slide-header">
+      <div class="chip">03 · SOLUCIÓN</div>
+      <div class="slide-title">Una plataforma IA que <span class="grad">conecta talento con oportunidades</span></div>
+    </div>
+    <div class="cards-grid g2" style="max-width:880px;">
+      <div class="card">
+        <span class="card-emoji">🧑‍💼</span>
+        <div class="card-label">Perfil Profesional</div>
+        <p>Los estudiantes crean un portafolio digital con logros, habilidades, certificaciones, fotos y videos.</p>
+      </div>
+      <div class="card">
+        <span class="card-emoji">🤖</span>
+        <div class="card-label">IA Personalizada</div>
+        <p>Genera recomendaciones, ideas de contenido, biografías profesionales y estrategias de visibilidad.</p>
+      </div>
+      <div class="card">
+        <span class="card-emoji">⭐</span>
+        <div class="card-label">TalentScore</div>
+        <p>Sistema propio que analiza el desarrollo del estudiante y le asigna una puntuación visible para scouts.</p>
+      </div>
+      <div class="card">
+        <span class="card-emoji">🔒</span>
+        <div class="card-label">Entorno Seguro</div>
+        <p>Plataforma diseñada para menores de edad con supervisión parental y organizaciones verificadas.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: TalentScore -->
+  <div class="slide" data-slide="3">
+    <div class="slide-header" style="max-width:700px;text-align:center;align-items:center;">
+      <div class="chip">04 · INNOVACIÓN</div>
+      <div class="slide-title" style="text-align:center;">La innovación clave: <span class="grad">TalentScore</span></div>
+    </div>
+    <div class="talent-score-box">
+      <div class="ts-label">Sistema exclusivo FIGTALENT</div>
+      <div class="ts-name">TalentScore</div>
+      <div class="ts-desc">Analiza el perfil del estudiante — logros, certificaciones, proyectos — y genera una puntuación que lo hace <strong style="color:var(--white);">destacar frente a scouts, academias e instituciones verificadas</strong>.</div>
+    </div>
+    <div style="text-align:center;margin-top:20px;">
+      <ul class="list" style="max-width:640px;">
+        <li><span class="list-icon li-good">✓</span>Evaluación objetiva e imparcial del talento real</li>
+        <li><span class="list-icon li-good">✓</span>Ranking que democratiza el acceso a oportunidades</li>
+        <li><span class="list-icon li-good">✓</span>Blockchain garantiza autenticidad de logros y certificados</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: Funcionamiento -->
+  <div class="slide" data-slide="4">
+    <div class="slide-header">
+      <div class="chip">05 · FUNCIONAMIENTO</div>
+      <div class="slide-title">¿Cómo <span class="grad">funciona?</span></div>
+    </div>
+    <div class="flow">
+      <div class="fstep" style="--i:1">
+        <div class="fstep-circle">🧑‍🎓</div>
+        <div class="fstep-label">Crea tu perfil</div>
+      </div>
+      <div class="farrow">→</div>
+      <div class="fstep" style="--i:2">
+        <div class="fstep-circle">🏆</div>
+        <div class="fstep-label">Registra logros y habilidades</div>
+      </div>
+      <div class="farrow">→</div>
+      <div class="fstep" style="--i:3">
+        <div class="fstep-circle">🧠</div>
+        <div class="fstep-label">IA analiza tu perfil</div>
+      </div>
+      <div class="farrow">→</div>
+      <div class="fstep" style="--i:4">
+        <div class="fstep-circle">⭐</div>
+        <div class="fstep-label">Se calcula TalentScore</div>
+      </div>
+      <div class="farrow">→</div>
+      <div class="fstep" style="--i:5">
+        <div class="fstep-circle">🎯</div>
+        <div class="fstep-label">Scouts publican oportunidades</div>
+      </div>
+      <div class="farrow">→</div>
+      <div class="fstep" style="--i:6">
+        <div class="fstep-circle">🚀</div>
+        <div class="fstep-label">IA conecta talento + oportunidad</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: Tecnología -->
+  <div class="slide" data-slide="5">
+    <div class="slide-header">
+      <div class="chip">06 · TECNOLOGÍA</div>
+      <div class="slide-title">Stack <span class="grad">tecnológico</span></div>
+    </div>
+    <div class="cards-grid g3" style="max-width:880px;">
+      <div class="card">
+        <div class="card-label">🤖 Inteligencia Artificial</div>
+        <p><strong style="color:#c4b5fd">Claude API</strong><br>Recomendaciones personalizadas · TalentCoach · Generación de contenido</p>
+      </div>
+      <div class="card">
+        <div class="card-label">⚛️ Frontend</div>
+        <p><strong style="color:#c4b5fd">React + Tailwind CSS</strong><br>Interfaz web dinámica y diseño moderno adaptable</p>
+      </div>
+      <div class="card">
+        <div class="card-label">🔗 Backend & Seguridad</div>
+        <p><strong style="color:#c4b5fd">Supabase + Blockchain</strong><br>Autenticación segura · Certificados verificables · Validación de logros</p>
+      </div>
+    </div>
+    <div style="margin-top:22px;text-align:center;">
+      <span class="tech-badge">Claude API</span>
+      <span class="tech-badge">React</span>
+      <span class="tech-badge">Tailwind CSS</span>
+      <span class="tech-badge">Supabase</span>
+      <span class="tech-badge">Blockchain</span>
+      <span class="tech-badge">Vercel</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: ODS -->
+  <div class="slide" data-slide="6">
+    <div class="slide-header">
+      <div class="chip">07 · IMPACTO ODS</div>
+      <div class="slide-title">Objetivos de <span class="grad">Desarrollo Sostenible</span></div>
+    </div>
+    <div class="ods-row">
+      <div class="ods-card">
+        <div class="ods-num grad">4</div>
+        <strong>Educación de Calidad</strong>
+        <p>Aprendizaje accesible, personalizado y colaborativo entre estudiantes</p>
+      </div>
+      <div class="ods-card">
+        <div class="ods-num" style="background:linear-gradient(135deg,#f97316,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">8</div>
+        <strong>Trabajo Decente</strong>
+        <p>Los estudiantes generan ingresos mediante sus talentos y mentorías</p>
+      </div>
+      <div class="ods-card">
+        <div class="ods-num" style="background:linear-gradient(135deg,#ec4899,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">10</div>
+        <strong>Reducción de Desigualdades</strong>
+        <p>Acceso democrático al aprendizaje sin importar origen o recursos</p>
+      </div>
+    </div>
+    <div style="margin-top:18px;text-align:center;padding:16px 30px;background:rgba(139,92,246,0.07);border-radius:12px;border:1px solid rgba(139,92,246,0.15);max-width:600px;">
+      <p style="font-size:13px;color:var(--text);">Meta: <strong style="color:var(--white)">+1.000 estudiantes beneficiados</strong> · Acceso a becas y oportunidades reales · Desarrollo de competencias digitales del siglo XXI</p>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: Pitch Script -->
+  <div class="slide" data-slide="7">
+    <div class="slide-header">
+      <div class="chip">08 · PITCH</div>
+      <div class="slide-title">Guion del <span class="grad">pitch</span></div>
+    </div>
+    <div style="width:100%;max-width:830px;overflow-y:auto;max-height:55vh;">
+      <div class="pitch-block">
+        <div class="pitch-speaker">🎤 APERTURA</div>
+        <div class="pitch-text">"¿Cuántos talentos increíbles existen en nuestras escuelas y <strong>nunca llegan a ser descubiertos</strong>? Somos el equipo FIGTALENT de la Unidad Educativa Eight Academy."</div>
+      </div>
+      <div class="pitch-block">
+        <div class="pitch-speaker">🎤 PROBLEMA</div>
+        <div class="pitch-text">"Miles de jóvenes tienen talentos en deportes, arte, música, tecnología. Pero muchos permanecen <strong>invisibles</strong> porque no existen plataformas que les permitan mostrar su potencial de forma profesional, segura y accesible."</div>
+      </div>
+      <div class="pitch-block">
+        <div class="pitch-speaker">🎤 SOLUCIÓN</div>
+        <div class="pitch-text">"<strong>FIGTALENT</strong> es una plataforma impulsada por Inteligencia Artificial que conecta estudiantes talentosos con quienes desean aprender, crecer y descubrir nuevas habilidades."</div>
+      </div>
+      <div class="pitch-block">
+        <div class="pitch-speaker">🎤 TECNOLOGÍA</div>
+        <div class="pitch-text">"Usamos <strong>Claude API, React, Tailwind CSS, Supabase, Vercel y Blockchain</strong>. Nuestro sistema <strong>TalentScore</strong> evalúa el talento y lo posiciona frente a scouts, academias y organizaciones reales."</div>
+      </div>
+      <div class="pitch-block">
+        <div class="pitch-speaker">🎤 CIERRE</div>
+        <div class="pitch-text">"En FIGTALENT creemos que <strong>cada estudiante tiene un talento capaz de transformar el mundo</strong>. Donde nacen futuras promesas."</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: Cierre -->
+  <div class="slide close-slide" data-slide="8">
+    <div class="cover-chip" style="margin-bottom:36px;">✨ HACKATHON EICD ACADEMY 2026</div>
+    <div class="final-title grad">FIGTALENT</div>
+    <div class="final-tagline">"Donde nacen futuras promesas"</div>
+    <div class="emoji-row">
+      <span style="--d:2s;--dl:0s">🎵</span>
+      <span style="--d:2s;--dl:0.2s">🎨</span>
+      <span style="--d:2s;--dl:0.4s">⚽</span>
+      <span style="--d:2s;--dl:0.6s">💻</span>
+      <span style="--d:2s;--dl:0.8s">🔬</span>
+      <span style="--d:2s;--dl:1s">🍳</span>
+      <span style="--d:2s;--dl:1.2s">🎤</span>
+    </div>
+    <p style="font-size:16px;color:var(--white);max-width:500px;line-height:1.6;text-align:center;">"FIGTALENT convierte talentos estudiantiles en oportunidades reales para aprender, crecer y transformar vidas."</p>
+    <p style="margin-top:30px;font-size:12px;color:var(--muted);">Eight Academy · Mentora: Elizabeth Arcos</p>
+  </div>
+
+</div>
+
+<!-- Nav -->
+<nav class="nav-bar">
+  <button class="nav-btn" onclick="changeSlide(-1)">← Anterior</button>
+  <div class="dots" id="dots"></div>
+  <button class="nav-btn" onclick="changeSlide(1)">Siguiente →</button>
+</nav>
+
+<script>
+  // Estrellas
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.setProperty('--d', (2 + Math.random() * 4) + 's');
+    s.style.setProperty('--dl', Math.random() * 4 + 's');
+    const sz = Math.random() * 2 + 1;
+    s.style.width = sz + 'px';
+    s.style.height = sz + 'px';
+    starsEl.appendChild(s);
+  }
+
+  const slides = document.querySelectorAll('.slide');
+  const dotsEl = document.getElementById('dots');
+  const progressBar = document.getElementById('progressBar');
+  let current = 0;
+
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  });
+
+  function updateUI() {
+    dotsEl.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+    progressBar.style.width = ((current + 1) / slides.length * 100) + '%';
+  }
+
+  function goTo(n) {
+    slides[current].classList.remove('active');
+    slides[current].classList.add('exit');
+    setTimeout(() => slides[current].classList.remove('exit'), 500);
+    current = n;
+    slides[current].classList.add('active');
+    updateUI();
+  }
+
+  function changeSlide(dir) {
+    const n = Math.max(0, Math.min(slides.length - 1, current + dir));
+    if (n !== current) goTo(n);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') changeSlide(-1);
+  });
+
+  updateUI();
+</script>
+</body>
+</html>
